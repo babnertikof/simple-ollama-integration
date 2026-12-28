@@ -1,23 +1,25 @@
 import { MarkdownView, Notice } from 'obsidian';
-import type ObsidianKiPlugin from '../main';
+import type { Plugin } from 'obsidian';
 import { ChatView } from '../ui/chat-view';
 import { VIEW_TYPE_CHAT } from '../utils/constants';
 
-export function registerCommands(plugin: ObsidianKiPlugin): void {
+/** Opens the chat panel and inserts any selected editor text. */
+export function openChat(plugin: Plugin): void {
+	const markdownView = plugin.app.workspace.getActiveViewOfType(MarkdownView);
+	const selection = markdownView?.editor.getSelection() ?? '';
+	void openChatView(plugin, selection);
+}
+
+export function registerCommands(plugin: Plugin): void {
 	plugin.addCommand({
 		id: 'open-chat',
 		name: 'Open chat',
-		callback: () => {
-			const markdownView =
-				plugin.app.workspace.getActiveViewOfType(MarkdownView);
-			const selection = markdownView?.editor.getSelection() ?? '';
-			void openChatView(plugin, selection);
-		},
+		callback: () => openChat(plugin),
 	});
 }
 
 async function openChatView(
-	plugin: ObsidianKiPlugin,
+	plugin: Plugin,
 	selection: string,
 ): Promise<void> {
 	try {

@@ -7,7 +7,7 @@ Obsidian desktop plugin that adds a chat side panel backed by a local **Ollama**
 - **Target:** Obsidian Community Plugin (TypeScript → bundled JavaScript).
 - **Entry point:** `src/main.ts` compiled to `main.js` and loaded by Obsidian.
 - **Required release artifacts:** `main.js`, `manifest.json`, and `styles.css`.
-- **Minimum Obsidian version:** `1.7.2` (needed by `revealLeaf` and `getFileByPath`).
+- **Minimum Obsidian version:** `1.7.2` (needed by `revealLeaf`, `getFileByPath`, and `onUserEnable`).
 - **Current focus (MVP):** **Chat mode only.**
 - **Explicitly out of scope:** No interactive mode, no mode slider, no persistent chat history. Keep code and UI lean for the MVP.
 
@@ -37,7 +37,7 @@ src/
   settings.ts             # Settings interface, defaults, validation, PluginSettingTab
   types.ts                # Shared TypeScript interfaces and types
   commands/
-    index.ts              # "Open chat" command (stable id: open-chat)
+    index.ts              # openChat() helper + "Open chat" command (stable id: open-chat)
   services/
     ollama.ts             # Ollama HTTP client (/api/tags, streaming /api/chat)
     prompt-mappings.ts    # JSON persistence for note -> system prompt file mapping
@@ -57,7 +57,9 @@ src/
 ## 5. Architecture & MVP Features
 
 ### 5.1 Chat Panel (`ItemView`)
-- Opens in the right sidebar via the `open-chat` command (`getRightLeaf` / `revealLeaf`). Reuses an existing chat leaf when one is open.
+- Opens in the right sidebar via the `open-chat` command, a ribbon icon, or automatically once when the user enables the plugin (`onUserEnable`). Uses `getRightLeaf` / `revealLeaf` and reuses an existing chat leaf when one is open.
+- The ribbon icon sits in the **left ribbon** with tooltip **Open chat** and uses `CHAT_ICON` (`message-square`). Obsidian shows the command in the palette as **Obsidian KI: Open chat**.
+- `openChat(plugin)` in `commands/index.ts` is shared by the command, the ribbon icon, and `onUserEnable`; it reads editor selection before opening the panel.
 - Panel layout:
   1. **Header:** Dropdowns for the system prompt file and the Ollama model.
   2. **Message area:** User messages as plain text; assistant messages stream as plain text and render Markdown via `MarkdownRenderer.render` when done. No chat history saved across sessions.
@@ -87,12 +89,13 @@ Persist settings with `this.loadData()` / `this.saveData()`. `normalizeSettings(
 - System prompt folder path (slashes trimmed)
 - Default system prompt file (dropdown populated from the prompt folder)
 
-The settings tab still overrides `display()` because the installed `obsidian` typings predate the declarative settings API. `npm run lint` reports one warning about `getSettingDefinitions()`; this is expected until the Obsidian typings are upgraded.
+The settings tab uses `getSettingDefinitions()` with the declarative settings API on Obsidian 1.13+. It keeps a `display()` fallback for Obsidian 1.7.2–1.12, so keep `minAppVersion` at `1.7.2` while both paths exist. The installed `obsidian` dev types are 1.16.0. `getControlValue()` and `setControlValue()` normalize values, save them, and refresh dynamic dropdown options; `update()` is called only when the app provides it.
 
 ## 7. Security, Performance & UX
 - Keep startup light; defer network calls and heavy work until needed.
 - Only read/write inside the vault and plugin folder. No hidden telemetry or remote code execution. Only contact the configured local Ollama endpoint.
 - Use sentence case for headings, buttons, and titles; keep UI labels short and jargon-free. Avoid the word "Ollama" inside UI strings that the lint rule flags; use "model server" where needed.
+- Keep the chat panel easy to find: the left-ribbon icon, the command palette entry, and auto-open on enable must stay in place.
 
 ## 8. Agent Do / Don't
 

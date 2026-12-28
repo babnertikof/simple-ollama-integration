@@ -1,13 +1,19 @@
 import { ItemView, MarkdownRenderer, Notice } from 'obsidian';
-import type { TFile, WorkspaceLeaf } from 'obsidian';
-import type ObsidianKiPlugin from '../main';
+import type { Plugin, TFile, WorkspaceLeaf } from 'obsidian';
 import { listModels, streamChat } from '../services/ollama';
+import type { PromptMappingStore } from '../services/prompt-mappings';
 import { listPromptFiles, readPromptFile } from '../services/prompts';
-import type { ChatMessage } from '../types';
+import type { ChatMessage, KISettings } from '../types';
 import { CHAT_ICON, VIEW_TYPE_CHAT } from '../utils/constants';
 
+/** The parts of the plugin that the chat view needs. */
+interface KIChatPlugin extends Plugin {
+	settings: KISettings;
+	promptMappings: PromptMappingStore;
+}
+
 export class ChatView extends ItemView {
-	private readonly plugin: ObsidianKiPlugin;
+	private readonly plugin: KIChatPlugin;
 	private promptSelectEl!: HTMLSelectElement;
 	private modelSelectEl!: HTMLSelectElement;
 	private messagesEl!: HTMLElement;
@@ -21,7 +27,7 @@ export class ChatView extends ItemView {
 	private abortController: AbortController | null = null;
 	private pendingQuote: string | null = null;
 
-	constructor(leaf: WorkspaceLeaf, plugin: ObsidianKiPlugin) {
+	constructor(leaf: WorkspaceLeaf, plugin: KIChatPlugin) {
 		super(leaf);
 		this.plugin = plugin;
 	}

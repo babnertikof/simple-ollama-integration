@@ -1,10 +1,10 @@
 import { Plugin } from 'obsidian';
-import { registerCommands } from './commands';
+import { openChat, registerCommands } from './commands';
 import { PromptMappingStore } from './services/prompt-mappings';
 import { DEFAULT_SETTINGS, KISettingTab, normalizeSettings } from './settings';
 import type { KISettings } from './types';
 import { ChatView } from './ui/chat-view';
-import { VIEW_TYPE_CHAT } from './utils/constants';
+import { CHAT_ICON, VIEW_TYPE_CHAT } from './utils/constants';
 
 export default class ObsidianKiPlugin extends Plugin {
 	settings: KISettings = { ...DEFAULT_SETTINGS };
@@ -22,8 +22,13 @@ export default class ObsidianKiPlugin extends Plugin {
 		await this.promptMappings.load();
 
 		this.registerView(VIEW_TYPE_CHAT, (leaf) => new ChatView(leaf, this));
+		this.addRibbonIcon(CHAT_ICON, 'Open chat', () => openChat(this));
 		registerCommands(this);
 		this.addSettingTab(new KISettingTab(this.app, this));
+	}
+
+	onUserEnable(): void {
+		openChat(this);
 	}
 
 	onunload(): void {
