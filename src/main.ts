@@ -1,7 +1,8 @@
 import { Plugin } from 'obsidian';
 import { openChat, registerCommands } from './commands';
 import { PromptMappingStore } from './services/prompt-mappings';
-import { DEFAULT_SETTINGS, KISettingTab, normalizeSettings } from './settings';
+import { DEFAULT_SETTINGS, normalizeSettings } from './settings';
+import { KISettingTab } from './settings-tab';
 import type { KISettings } from './types';
 import { ChatView } from './ui/chat-view';
 import { CHAT_ICON, VIEW_TYPE_CHAT } from './utils/constants';

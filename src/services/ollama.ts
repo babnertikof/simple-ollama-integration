@@ -1,4 +1,4 @@
-import type { ChatMessage, OllamaChatChunk } from '../types';
+import type { ChatMessage, ChatStats, OllamaChatChunk } from '../types';
 
 function normalizeBaseUrl(baseUrl: string): string {
 	return baseUrl.trim().replace(/\/+$/, '');
@@ -30,14 +30,20 @@ export async function streamChat(
 	baseUrl: string,
 	model: string,
 	messages: ChatMessage[],
+	numCtx: number,
 	onToken: (token: string) => void,
 	signal: AbortSignal,
-): Promise<void> {
+): Promise<ChatStats> {
 	// window.fetch keeps streaming support, which requestUrl does not provide.
 	const response = await window.fetch(`${normalizeBaseUrl(baseUrl)}/api/chat`, {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },
-		body: JSON.stringify({ model, messages, stream: true }),
+		body: JSON.stringify({
+			model,
+			messages,
+			stream: true,
+			options: { num_ctx: numCtx },
+		}),
 		signal,
 	});
 	if (!response.ok) {
@@ -49,12 +55,19 @@ export async function streamChat(
 
 	const decoder = new TextDecoder();
 	let buffer = '';
+	const stats: ChatStats = {};
 	const handleLine = (line: string): void => {
 		const trimmed = line.trim();
 		if (!trimmed) return;
 		const chunk = parseChunk(trimmed);
 		if (chunk.error) throw new Error(chunk.error);
 		if (chunk.message?.content) onToken(chunk.message.content);
+		if (typeof chunk.prompt_eval_count === 'number') {
+			stats.promptTokens = chunk.prompt_eval_count;
+		}
+		if (typeof chunk.eval_count === 'number') {
+			stats.responseTokens = chunk.eval_count;
+		}
 	};
 
 	while (true) {
@@ -70,6 +83,7 @@ export async function streamChat(
 	}
 	buffer += decoder.decode();
 	handleLine(buffer);
+	return stats;
 }
 
 function parseChunk(line: string): OllamaChatChunk {
@@ -82,10 +96,18 @@ function parseChunk(line: string): OllamaChatChunk {
 	if (typeof data !== 'object' || data === null) return {};
 	const record = data as Record<string, unknown>;
 	const error = typeof record.error === 'string' ? record.error : undefined;
+	const prompt_eval_count =
+		typeof record.prompt_eval_count === 'number'
+			? record.prompt_eval_count
+			: undefined;
+	const eval_count =
+		typeof record.eval_count === 'number' ? record.eval_count : undefined;
 	const message = record.message;
 	if (typeof message === 'object' && message !== null) {
 		const content = (message as Record<string, unknown>).content;
-		if (typeof content === 'string') return { error, message: { content } };
+		if (typeof content === 'string') {
+			return { error, message: { content }, prompt_eval_count, eval_count };
+		}
 	}
-	return { error };
+	return { error, prompt_eval_count, eval_count };
 }

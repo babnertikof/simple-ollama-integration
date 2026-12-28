@@ -8,17 +8,82 @@
 
 .ki-header {
 	display: flex;
+	align-items: center;
 	gap: var(--size-4-2);
 	flex-wrap: wrap;
 }
 
-.ki-select {
+.ki-context-card {
+	background: var(--background-secondary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-s);
+	padding: var(--size-4-1) var(--size-4-2);
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+	white-space: nowrap;
+	text-align: center;
+}
+
+.ki-actions {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	gap: var(--size-4-1);
+	flex: 0 0 auto;
+}
+
+.ki-icon-btn {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: var(--size-4-2);
+}
+
+.ki-btn-icon {
+	display: block;
+	width: 16px;
+	height: 16px;
+	background-color: currentColor;
+	-webkit-mask: var(--ki-icon) no-repeat center / contain;
+	mask: var(--ki-icon) no-repeat center / contain;
+}
+
+.ki-new-session {
+	--ki-icon: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGNsYXNzPSJsdWNpZGUgbHVjaWRlLXJvdGF0ZS1jY3cgcHJldmlldy1pY29uIj48cGF0aCBkPSJNMyAxMmE5IDkgMCAxIDAgOS05IDkuNzUgOS43NSAwIDAgMC02Ljc0IDIuNzRMMyA4Ii8+PHBhdGggZD0iTTMgM3Y1aDUiLz48L3N2Zz4=");
+}
+
+.ki-send {
+	--ki-icon: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGNsYXNzPSJsdWNpZGUgbHVjaWRlLXNlbmQgcHJldmlldy1pY29uIj48cGF0aCBkPSJNMTAuMDMgMTUuNzZhMyAzIDAgMCAwLTEuOC0xLjhsLTUuNzEtMi4wOGExIDEgMCAwIDEgLjEtMS44bDE3LTdhMSAxIDAgMCAxIDEuMyAxLjNsLTcgMTdhMSAxIDAgMCAxLTEuODYtLjA0eiIvPjxwYXRoIGQ9Ik0yMC43IDMuMyA5LjM0IDE0LjY2Ii8+PC9zdmc+");
+}
+
+.ki-select-wrap {
+	position: relative;
 	flex: 1 1 120px;
 	min-width: 0;
-	background: var(--background-primary);
+	display: flex;
+}
+
+.ki-select {
+	width: 100%;
+	min-width: 0;
+	appearance: none;
+	-webkit-appearance: none;
+	background-color: var(--background-primary);
+	background-image: none;
 	color: var(--text-normal);
 	border: 1px solid var(--background-modifier-border);
 	border-radius: var(--radius-s);
+	padding-right: 28px;
+}
+
+.ki-select-icon {
+	position: absolute;
+	top: 50%;
+	right: 8px;
+	transform: translateY(-50%);
+	pointer-events: none;
+	display: flex;
+	color: var(--text-muted);
 }
 
 .ki-messages {
@@ -83,6 +148,3 @@
 	outline: none;
 }
 
-.ki-send {
-	flex: 0 0 auto;
-}

@@ -1,10 +1,13 @@
 import { ItemView, MarkdownRenderer, Notice } from 'obsidian';
 import type { Plugin, TFile, WorkspaceLeaf } from 'obsidian';
-import { listModels, streamChat } from '../services/ollama';
+import { runChatRequest } from '../services/chat-request';
 import type { PromptMappingStore } from '../services/prompt-mappings';
-import { listPromptFiles, readPromptFile } from '../services/prompts';
+import { listPromptFiles } from '../services/prompts';
 import type { ChatMessage, KISettings } from '../types';
 import { CHAT_ICON, VIEW_TYPE_CHAT } from '../utils/constants';
+import { buildChatHeader } from './chat-header';
+import { fillModelSelect } from './model-select';
+import { fillPromptSelect, pickPrompt } from './prompt-select';
 
 /** The parts of the plugin that the chat view needs. */
 interface KIChatPlugin extends Plugin {
@@ -16,6 +19,7 @@ export class ChatView extends ItemView {
 	private readonly plugin: KIChatPlugin;
 	private promptSelectEl!: HTMLSelectElement;
 	private modelSelectEl!: HTMLSelectElement;
+	private contextEl!: HTMLElement;
 	private messagesEl!: HTMLElement;
 	private inputEl!: HTMLTextAreaElement;
 	private sendBtnEl!: HTMLButtonElement;
@@ -26,6 +30,7 @@ export class ChatView extends ItemView {
 	private generating = false;
 	private abortController: AbortController | null = null;
 	private pendingQuote: string | null = null;
+	private usedTokens = 0;
 
 	constructor(leaf: WorkspaceLeaf, plugin: KIChatPlugin) {
 		super(leaf);
@@ -47,6 +52,7 @@ export class ChatView extends ItemView {
 	async onOpen(): Promise<void> {
 		this.contentEl.empty();
 		this.contentEl.addClass('ki-chat-view');
+		this.usedTokens = 0;
 		this.buildHeader();
 		this.messagesEl = this.contentEl.createDiv({ cls: 'ki-messages' });
 		this.buildInput();
@@ -92,22 +98,54 @@ export class ChatView extends ItemView {
 	}
 
 	private buildHeader(): void {
-		const headerEl = this.contentEl.createDiv({ cls: 'ki-header' });
-		this.promptSelectEl = headerEl.createEl('select', {
-			cls: 'dropdown ki-select',
-			attr: { 'aria-label': 'System prompt' },
-		});
+		const { newBtnEl, promptSelectEl, modelSelectEl } = buildChatHeader(
+			this.contentEl,
+		);
+		this.promptSelectEl = promptSelectEl;
+		this.modelSelectEl = modelSelectEl;
+		this.registerDomEvent(newBtnEl, 'click', () => this.newSession());
 		this.registerDomEvent(this.promptSelectEl, 'change', () => {
 			this.selectedPrompt = this.promptSelectEl.value || null;
 			void this.savePromptMapping();
 		});
-		this.modelSelectEl = headerEl.createEl('select', {
-			cls: 'dropdown ki-select',
-			attr: { 'aria-label': 'Model' },
-		});
 		this.registerDomEvent(this.modelSelectEl, 'change', () => {
 			this.selectedModel = this.modelSelectEl.value;
 		});
+		this.registerDomEvent(this.contentEl, 'keydown', (event: KeyboardEvent) => {
+			const isNewSession =
+				(event.ctrlKey || event.metaKey) &&
+				event.shiftKey &&
+				event.key.toLowerCase() === 'n';
+			if (!isNewSession) return;
+			event.preventDefault();
+			event.stopPropagation();
+			this.newSession();
+		});
+	}
+
+	/** Clears the conversation and stops any running request. */
+	newSession(): void {
+		this.abortController?.abort();
+		this.abortController = null;
+		this.generating = false;
+		this.messages = [];
+		this.messagesEl.empty();
+		this.inputEl.value = '';
+		this.sendBtnEl.disabled = false;
+		this.usedTokens = 0;
+		this.updateContextLabel();
+		this.inputEl.focus();
+	}
+
+	private updateContextLabel(usedTokens = this.usedTokens): void {
+		const total = this.plugin.settings.contextWindow;
+		const remaining = Math.max(0, total - usedTokens);
+		const percent = Math.round((remaining / total) * 100);
+		this.contextEl.setText(`${percent}%`);
+		this.contextEl.setAttr(
+			'title',
+			`${percent}% left (${usedTokens} of ${total} tokens used)`,
+		);
 	}
 
 	private buildInput(): void {
@@ -116,10 +154,17 @@ export class ChatView extends ItemView {
 			cls: 'ki-input',
 			attr: { placeholder: 'Write a message...', rows: '3' },
 		});
-		this.sendBtnEl = wrapEl.createEl('button', {
-			cls: 'mod-cta ki-send',
-			text: 'Send',
+		const actionsEl = wrapEl.createDiv({ cls: 'ki-actions' });
+		this.contextEl = actionsEl.createDiv({
+			cls: 'ki-context-card',
+			attr: { 'aria-label': 'Context window' },
 		});
+		this.updateContextLabel();
+		this.sendBtnEl = actionsEl.createEl('button', {
+			cls: 'mod-cta ki-send ki-icon-btn',
+			attr: { 'aria-label': 'Send', title: 'Send' },
+		});
+		this.sendBtnEl.createSpan({ cls: 'ki-btn-icon' });
 		this.registerDomEvent(this.inputEl, 'keydown', (event: KeyboardEvent) => {
 			if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
 				event.preventDefault();
@@ -136,67 +181,28 @@ export class ChatView extends ItemView {
 			this.app.vault,
 			this.plugin.settings.promptFolder,
 		);
-		this.promptSelectEl.empty();
-		this.promptSelectEl.createEl('option', { text: 'No prompt', value: '' });
-		for (const file of this.promptFiles) {
-			this.promptSelectEl.createEl('option', {
-				text: file.basename,
-				value: file.path,
-			});
-		}
+		fillPromptSelect(this.promptSelectEl, this.promptFiles);
 	}
 
 	private applyActiveNotePrompt(): void {
-		const validPaths = new Set(this.promptFiles.map((file) => file.path));
 		const note = this.app.workspace.getActiveFile();
 		const mapped = note ? this.plugin.promptMappings.get(note.path) : undefined;
-		const defaultPrompt = this.plugin.settings.defaultPrompt;
-		let prompt: string | null = null;
-		if (mapped && validPaths.has(mapped)) prompt = mapped;
-		else if (defaultPrompt && validPaths.has(defaultPrompt)) {
-			prompt = defaultPrompt;
-		}
+		const prompt = pickPrompt(
+			this.promptFiles,
+			mapped,
+			this.plugin.settings.defaultPrompt,
+		);
 		this.selectedPrompt = prompt;
 		this.promptSelectEl.value = prompt ?? '';
 	}
 
 	private async refreshModels(): Promise<void> {
-		const select = this.modelSelectEl;
-		select.empty();
-		select.createEl('option', { text: 'Loading models...', value: '' });
-		try {
-			const models = await listModels(this.plugin.settings.ollamaUrl);
-			if (!select.isConnected) return;
-			select.empty();
-			if (models.length === 0) {
-				select.createEl('option', { text: 'No models found', value: '' });
-				this.selectedModel = '';
-				return;
-			}
-			for (const name of models) {
-				select.createEl('option', { text: name, value: name });
-			}
-			const preferred = this.selectedModel || this.plugin.settings.defaultModel;
-			this.selectedModel =
-				preferred && models.includes(preferred)
-					? preferred
-					: (models[0] ?? '');
-			select.value = this.selectedModel;
-		} catch (error) {
-			console.error('Could not load models from Ollama:', error);
-			new Notice('Could not load models. Check the endpoint URL.');
-			if (!select.isConnected) return;
-			select.empty();
-			const saved = this.selectedModel || this.plugin.settings.defaultModel;
-			if (saved) {
-				select.createEl('option', { text: saved, value: saved });
-				select.value = saved;
-				this.selectedModel = saved;
-			} else {
-				select.createEl('option', { text: 'No models found', value: '' });
-				this.selectedModel = '';
-			}
-		}
+		this.selectedModel = await fillModelSelect(
+			this.modelSelectEl,
+			this.plugin.settings.ollamaUrl,
+			this.selectedModel,
+			this.plugin.settings.defaultModel,
+		);
 	}
 
 	private async savePromptMapping(): Promise<void> {
@@ -227,39 +233,31 @@ export class ChatView extends ItemView {
 		const assistantEl = this.appendMessage('assistant', '');
 		this.messages.push({ role: 'user', content: text });
 
-		const requestMessages: ChatMessage[] = [];
-		if (this.selectedPrompt) {
-			const promptText = await readPromptFile(
-				this.app.vault,
-				this.selectedPrompt,
-			);
-			if (promptText?.trim()) {
-				requestMessages.push({ role: 'system', content: promptText });
-			}
-		}
-		requestMessages.push(...this.messages);
-
 		const controller = new AbortController();
 		this.abortController = controller;
-		let response = '';
 		try {
-			await streamChat(
-				this.plugin.settings.ollamaUrl,
+			const { response, usedTokens } = await runChatRequest({
+				baseUrl: this.plugin.settings.ollamaUrl,
 				model,
-				requestMessages,
-				(token) => {
-					response += token;
-					assistantEl.setText(response);
+				vault: this.app.vault,
+				promptPath: this.selectedPrompt,
+				history: [...this.messages],
+				numCtx: this.plugin.settings.contextWindow,
+				signal: controller.signal,
+				onToken: (nextResponse) => {
+					assistantEl.setText(nextResponse);
 					this.scrollToBottom();
 				},
-				controller.signal,
-			);
+				onUsedTokens: (used) => this.updateContextLabel(used),
+			});
 			if (response) {
 				await this.renderMarkdown(assistantEl, response);
 				this.messages.push({ role: 'assistant', content: response });
 			} else {
 				assistantEl.setText('No response received.');
 			}
+			this.usedTokens = usedTokens;
+			this.updateContextLabel();
 		} catch (error) {
 			if (controller.signal.aborted) {
 				assistantEl.remove();
@@ -268,13 +266,16 @@ export class ChatView extends ItemView {
 				console.error('Ollama chat failed:', error);
 				new Notice(`Ollama request failed: ${message}`);
 				assistantEl.setText(`Request failed: ${message}`);
+				this.updateContextLabel();
 			}
 		} finally {
-			this.abortController = null;
-			this.generating = false;
-			this.sendBtnEl.disabled = false;
-			this.inputEl.focus();
-			this.scrollToBottom();
+			if (this.abortController === controller) {
+				this.abortController = null;
+				this.generating = false;
+				this.sendBtnEl.disabled = false;
+				this.inputEl.focus();
+				this.scrollToBottom();
+			}
 		}
 	}
 

@@ -10,6 +10,7 @@ export interface KISettings {
 	defaultModel: string;
 	promptFolder: string;
 	defaultPrompt: string;
+	contextWindow: number;
 }
 
 /** Maps a note path to the system prompt file last selected for it. */
@@ -18,4 +19,12 @@ export type PromptMappings = Record<string, string>;
 export interface OllamaChatChunk {
 	error?: string;
 	message?: { content: string };
+	prompt_eval_count?: number;
+	eval_count?: number;
+}
+
+/** Token counts that Ollama reports when a chat request finishes. */
+export interface ChatStats {
+	promptTokens?: number;
+	responseTokens?: number;
 }
