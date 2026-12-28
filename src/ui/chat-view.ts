@@ -152,7 +152,7 @@ export class ChatView extends ItemView {
 		const wrapEl = this.contentEl.createDiv({ cls: 'ki-input-wrap' });
 		this.inputEl = wrapEl.createEl('textarea', {
 			cls: 'ki-input',
-			attr: { placeholder: 'Write a message...', rows: '3' },
+			attr: { placeholder: 'Write a message...', rows: '3', spellcheck: 'false' },
 		});
 		const actionsEl = wrapEl.createDiv({ cls: 'ki-actions' });
 		this.contextEl = actionsEl.createDiv({

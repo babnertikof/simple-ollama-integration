@@ -1,6 +1,6 @@
 {
 	"id": "obsidian-ki",
-	"name": "Obsidian KI",
+	"name": "Simple Ollama Integration",
 	"version": "1.0.0",
 	"minAppVersion": "1.7.2",
 	"description": "Chat with a local Ollama model in a side panel.",

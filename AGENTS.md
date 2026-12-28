@@ -1,4 +1,4 @@
-# AGENTS.md – Obsidian KI Plugin (MVP: chat mode)
+# AGENTS.md – Simple Ollama Integration Plugin (MVP: chat mode)
 
 ## 1. Project Overview & Scope
 Obsidian desktop plugin that adds a chat side panel backed by a local **Ollama** server.
@@ -34,16 +34,21 @@ Obsidian desktop plugin that adds a chat side panel backed by a local **Ollama**
 ```text
 src/
   main.ts                 # Plugin entry point, lifecycle management
-  settings.ts             # Settings interface, defaults, validation, PluginSettingTab
+  settings.ts             # Settings data, defaults, validation
+  settings-tab.ts         # Settings tab (declarative API and fallback)
   types.ts                # Shared TypeScript interfaces and types
   commands/
-    index.ts              # openChat() helper + "Open chat" command (stable id: open-chat)
+    index.ts              # openChat() helper, Open chat and New session commands
   services/
     ollama.ts             # Ollama HTTP client (/api/tags, streaming /api/chat)
+    chat-request.ts       # Prompt build, streaming, token use
     prompt-mappings.ts    # JSON persistence for note -> system prompt file mapping
     prompts.ts            # Prompt folder listing and fresh file reads
   ui/
     chat-view.ts          # ItemView for the chat panel (pure DOM + Obsidian APIs)
+    chat-header.ts        # Panel header (new session, prompt, model)
+    model-select.ts       # Model dropdown loader
+    prompt-select.ts      # Prompt dropdown options and note prompt pick
   utils/
     constants.ts          # Shared constants (view type ID, default URL, etc.)
 ```
@@ -58,7 +63,7 @@ src/
 
 ### 5.1 Chat Panel (`ItemView`)
 - Opens in the right sidebar via the `open-chat` command, a ribbon icon, or automatically once when the user enables the plugin (`onUserEnable`). Uses `getRightLeaf` / `revealLeaf` and reuses an existing chat leaf when one is open.
-- The ribbon icon sits in the **left ribbon** with tooltip **Open chat** and uses `CHAT_ICON` (`message-square`). Obsidian shows the command in the palette as **Obsidian KI: Open chat**.
+- The ribbon icon sits in the **left ribbon** with tooltip **Open chat** and uses `CHAT_ICON` (`message-square`). Obsidian shows the command in the palette as **Simple Ollama Integration: Open chat**.
 - `openChat(plugin)` in `commands/index.ts` is shared by the command, the ribbon icon, and `onUserEnable`; it reads editor selection before opening the panel.
 - Panel layout:
   1. **Header:** Dropdowns for the system prompt file and the Ollama model.
