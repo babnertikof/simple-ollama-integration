@@ -1,11 +1,13 @@
-# AGENTS.md – Obsidian KI Plugin (MVP: Chatmodus)
+# AGENTS.md – Obsidian KI Plugin (MVP: chat mode)
 
 ## 1. Project Overview & Scope
-Build an Obsidian desktop plugin that integrates a local **Ollama** backend into a side-panel chat view.
+Obsidian desktop plugin that adds a chat side panel backed by a local **Ollama** server.
 
+- **Plugin id:** `obsidian-ki` (do not change after release).
 - **Target:** Obsidian Community Plugin (TypeScript → bundled JavaScript).
 - **Entry point:** `src/main.ts` compiled to `main.js` and loaded by Obsidian.
 - **Required release artifacts:** `main.js`, `manifest.json`, and `styles.css`.
+- **Minimum Obsidian version:** `1.7.2` (needed by `revealLeaf` and `getFileByPath`).
 - **Current focus (MVP):** **Chat mode only.**
 - **Explicitly out of scope:** No interactive mode, no mode slider, no persistent chat history. Keep code and UI lean for the MVP.
 
@@ -28,17 +30,18 @@ Build an Obsidian desktop plugin that integrates a local **Ollama** backend into
 - Split files that grow beyond ~200–300 lines into smaller, focused modules.
 - **Do not commit build artifacts:** Never commit `node_modules/` or `main.js`.
 
-### Suggested structure
+### Current structure
 ```text
 src/
   main.ts                 # Plugin entry point, lifecycle management
-  settings.ts             # Settings interface, defaults, and PluginSettingTab
+  settings.ts             # Settings interface, defaults, validation, PluginSettingTab
   types.ts                # Shared TypeScript interfaces and types
-  commands/               # Command registrations (e.g., open chat shortcut)
-    index.ts
+  commands/
+    index.ts              # "Open chat" command (stable id: open-chat)
   services/
     ollama.ts             # Ollama HTTP client (/api/tags, streaming /api/chat)
     prompt-mappings.ts    # JSON persistence for note -> system prompt file mapping
+    prompts.ts            # Prompt folder listing and fresh file reads
   ui/
     chat-view.ts          # ItemView for the chat panel (pure DOM + Obsidian APIs)
   utils/
@@ -54,51 +57,53 @@ src/
 ## 5. Architecture & MVP Features
 
 ### 5.1 Chat Panel (`ItemView`)
-- Dockable in the left or right sidebar (`getRightLeaf` / `getLeftLeaf` / `revealLeaf`).
-- Opened via a **command / shortcut** (`this.addCommand(...)`).
+- Opens in the right sidebar via the `open-chat` command (`getRightLeaf` / `revealLeaf`). Reuses an existing chat leaf when one is open.
 - Panel layout:
-  1. **Header:** Dropdown to select the system prompt file + dropdown to select the Ollama model.
-  2. **Message area:** User and assistant messages (render assistant Markdown via `MarkdownRenderer.render`). No chat history saved across sessions.
-  3. **Input area:** Text input + send button.
-- **Selected text:** When the chat command is triggered while text is selected in the active editor (`editor.getSelection()`), automatically insert that selection as a **Markdown blockquote** into the prompt/input.
+  1. **Header:** Dropdowns for the system prompt file and the Ollama model.
+  2. **Message area:** User messages as plain text; assistant messages stream as plain text and render Markdown via `MarkdownRenderer.render` when done. No chat history saved across sessions.
+  3. **Input area:** Textarea + Send button. Enter sends; Shift+Enter inserts a newline.
+- **Selected text:** When the chat command is triggered while text is selected in the active editor (`editor.getSelection()`), insert that selection as a **Markdown blockquote** into the input. Read the selection before opening the panel.
 - Styling: Use Obsidian CSS variables (`--background-*`, `--text-*`, `--interactive-accent`) so light and dark themes work automatically.
 
 ### 5.2 Ollama Integration
 - **Endpoint:** Defaults to `http://localhost:11434` (configurable in settings).
-- **Streaming:** Send chat requests to `/api/chat` with streaming enabled and update the assistant message incrementally in the view.
-- **Model list:** Dynamically load available models from `/api/tags`.
-- **Default model:** Configurable in plugin settings.
+- **Streaming:** Send chat requests to `/api/chat` with streaming enabled and update the assistant message incrementally in the view. Use `window.fetch` because `requestUrl` cannot stream responses.
+- **Model list:** Dynamically load available models from `/api/tags` when the chat view opens and when the settings tab opens.
+- **Default model:** Configurable in plugin settings; falls back to the first available model.
 - Report errors (e.g., Ollama unreachable) using `Notice` and clear console logging.
 
 ### 5.3 System Prompts & Persistence (JSON)
-- **System prompt folder:** Vault folder path configured in settings containing `.md` prompt files. Changes to these files take effect immediately (read file contents when used).
-- **Default prompt:** Configurable in settings.
+- **System prompt folder:** Vault folder path configured in settings containing `.md` prompt files. Only files directly in that folder are listed. Read file contents fresh on each request so edits take effect immediately.
+- **Default prompt:** Configurable in settings; stored as a vault path.
 - **Persistent mapping (JSON in plugin folder):**
-  - Store a JSON file inside the plugin folder (e.g., `prompt-mappings.json`) recording which system prompt file the user last selected for each note (file path).
+  - Store `prompt-mappings.json` inside the plugin folder (`manifest.dir`, fallback `.obsidian/plugins/<id>/`) recording which system prompt file the user last selected for each note (note path → prompt file path).
   - When the user changes the system prompt file for a note, save that mapping.
-  - When the user opens/uses the plugin on that note again, automatically preselect and use that exact saved system prompt file.
+  - When the user opens or uses the plugin on that note again (including via the `file-open` event), automatically preselect and use that saved prompt. Fall back to the default prompt when there is no valid mapping.
 
 ## 6. Settings (`PluginSettingTab`)
-Persist settings with `this.loadData()` / `this.saveData()`. Include sensible defaults and validation for:
-- Ollama endpoint URL (default: `http://localhost:11434`)
-- Default model (populated from loaded Ollama models)
-- System prompt folder path
-- Default system prompt file
+Persist settings with `this.loadData()` / `this.saveData()`. `normalizeSettings()` validates stored values and fills defaults:
+- Ollama endpoint URL (default: `http://localhost:11434`, must start with `http://` or `https://`)
+- Default model (dropdown populated from loaded Ollama models, with a "None" option)
+- System prompt folder path (slashes trimmed)
+- Default system prompt file (dropdown populated from the prompt folder)
+
+The settings tab still overrides `display()` because the installed `obsidian` typings predate the declarative settings API. `npm run lint` reports one warning about `getSettingDefinitions()`; this is expected until the Obsidian typings are upgraded.
 
 ## 7. Security, Performance & UX
 - Keep startup light; defer network calls and heavy work until needed.
 - Only read/write inside the vault and plugin folder. No hidden telemetry or remote code execution. Only contact the configured local Ollama endpoint.
-- Use sentence case for headings, buttons, and titles; keep UI labels short and jargon-free.
+- Use sentence case for headings, buttons, and titles; keep UI labels short and jargon-free. Avoid the word "Ollama" inside UI strings that the lint rule flags; use "model server" where needed.
 
 ## 8. Agent Do / Don't
 
 ### Do
-- Use stable command IDs (do not rename once set).
+- Use stable command IDs (do not rename once set; current id: `open-chat`).
 - Use `this.register*` helpers for events, DOM listeners, and intervals.
 - Run `npm run lint` and `npm run build` after changes to verify clean compilation and lint compliance.
-- Ensure `onunload` leaves no lingering views or listeners.
+- Ensure plugin unload leaves no lingering listeners; `ChatView.onClose()` aborts any running request.
 
 ### Don't
 - Don't add React, Svelte, or other heavy UI frameworks.
 - Don't implement interactive mode or chat history persistence yet.
 - Don't add unrequested network calls or cloud dependencies.
+- Don't detach leaves in `onunload`; Obsidian handles registered views.

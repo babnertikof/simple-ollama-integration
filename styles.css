@@ -1,8 +1,88 @@
-/*
+.ki-chat-view {
+	display: flex;
+	flex-direction: column;
+	gap: var(--size-4-2);
+	padding: var(--size-4-2);
+	height: 100%;
+}
 
-This CSS file will be included with your plugin, and
-available in the app when your plugin is enabled.
+.ki-header {
+	display: flex;
+	gap: var(--size-4-2);
+	flex-wrap: wrap;
+}
 
-If your plugin does not need CSS, delete this file.
+.ki-select {
+	flex: 1 1 120px;
+	min-width: 0;
+	background: var(--background-primary);
+	color: var(--text-normal);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-s);
+}
 
-*/
+.ki-messages {
+	flex: 1 1 auto;
+	overflow-y: auto;
+	display: flex;
+	flex-direction: column;
+	gap: var(--size-4-2);
+}
+
+.ki-message {
+	padding: var(--size-4-2) var(--size-4-3);
+	border-radius: var(--radius-m);
+	line-height: 1.5;
+	word-break: break-word;
+}
+
+.ki-message-user {
+	align-self: flex-end;
+	max-width: 90%;
+	white-space: pre-wrap;
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+}
+
+.ki-message-assistant {
+	align-self: stretch;
+	background: var(--background-secondary);
+	color: var(--text-normal);
+}
+
+.ki-message-assistant > :first-child {
+	margin-top: 0;
+}
+
+.ki-message-assistant > :last-child {
+	margin-bottom: 0;
+}
+
+.ki-input-wrap {
+	display: flex;
+	gap: var(--size-4-2);
+	align-items: flex-end;
+	border-top: 1px solid var(--background-modifier-border);
+	padding-top: var(--size-4-2);
+}
+
+.ki-input {
+	flex: 1 1 auto;
+	resize: vertical;
+	min-height: 60px;
+	background: var(--background-primary);
+	color: var(--text-normal);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-s);
+	padding: var(--size-4-2);
+	font-family: inherit;
+}
+
+.ki-input:focus {
+	border-color: var(--interactive-accent);
+	outline: none;
+}
+
+.ki-send {
+	flex: 0 0 auto;
+}
