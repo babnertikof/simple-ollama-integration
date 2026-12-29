@@ -13,23 +13,23 @@ import {
 	normalizeContextWindow,
 	normalizeUrl,
 } from './settings';
-import type { KISettings } from './types';
+import type { SOISettings } from './types';
 
 /** The parts of the plugin that the settings tab needs. */
-interface KISettingsPlugin extends Plugin {
-	settings: KISettings;
+interface SOISettingsPlugin extends Plugin {
+	settings: SOISettings;
 	saveSettings(): Promise<void>;
 }
 
 /** The plugin's tab in the Obsidian settings window. */
-export class KISettingTab extends PluginSettingTab {
-	plugin: KISettingsPlugin;
+export class SOISettingTab extends PluginSettingTab {
+	plugin: SOISettingsPlugin;
 	private modelOptions: Record<string, string> = { '': 'None' };
 	private modelsRequested = false;
 	private modelDropdown: DropdownComponent | null = null;
 	private promptDropdown: DropdownComponent | null = null;
 
-	constructor(app: App, plugin: KISettingsPlugin) {
+	constructor(app: App, plugin: SOISettingsPlugin) {
 		super(app, plugin);
 		this.plugin = plugin;
 	}

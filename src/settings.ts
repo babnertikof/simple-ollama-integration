@@ -1,8 +1,8 @@
 import { normalizeFolderPath } from './services/prompts';
-import type { KISettings } from './types';
+import type { SOISettings } from './types';
 import { DEFAULT_OLLAMA_URL } from './utils/constants';
 
-export const DEFAULT_SETTINGS: KISettings = {
+export const DEFAULT_SETTINGS: SOISettings = {
 	ollamaUrl: DEFAULT_OLLAMA_URL,
 	defaultModel: '',
 	promptFolder: '',
@@ -32,7 +32,7 @@ export function normalizeUrl(value: unknown): string {
 }
 
 /** Fills missing settings with defaults and validates stored values. */
-export function normalizeSettings(raw: unknown): KISettings {
+export function normalizeSettings(raw: unknown): SOISettings {
 	const data =
 		typeof raw === 'object' && raw !== null
 			? (raw as Record<string, unknown>)

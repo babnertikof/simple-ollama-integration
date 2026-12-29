@@ -1,4 +1,4 @@
-.ki-chat-view {
+.soi-chat-view {
 	display: flex;
 	flex-direction: column;
 	gap: var(--size-4-2);
@@ -6,14 +6,14 @@
 	height: 100%;
 }
 
-.ki-header {
+.soi-header {
 	display: flex;
 	align-items: center;
 	gap: var(--size-4-2);
 	flex-wrap: wrap;
 }
 
-.ki-context-card {
+.soi-context-card {
 	background: var(--background-secondary);
 	border: 1px solid var(--background-modifier-border);
 	border-radius: var(--radius-s);
@@ -24,7 +24,7 @@
 	text-align: center;
 }
 
-.ki-actions {
+.soi-actions {
 	display: flex;
 	flex-direction: column;
 	align-items: stretch;
@@ -32,38 +32,38 @@
 	flex: 0 0 auto;
 }
 
-.ki-icon-btn {
+.soi-icon-btn {
 	display: flex;
 	align-items: center;
 	justify-content: center;
 	padding: var(--size-4-2);
 }
 
-.ki-btn-icon {
+.soi-btn-icon {
 	display: block;
 	width: 16px;
 	height: 16px;
 	background-color: currentColor;
-	-webkit-mask: var(--ki-icon) no-repeat center / contain;
-	mask: var(--ki-icon) no-repeat center / contain;
+	-webkit-mask: var(--soi-icon) no-repeat center / contain;
+	mask: var(--soi-icon) no-repeat center / contain;
 }
 
-.ki-new-session {
-	--ki-icon: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGNsYXNzPSJsdWNpZGUgbHVjaWRlLXJvdGF0ZS1jY3cgcHJldmlldy1pY29uIj48cGF0aCBkPSJNMyAxMmE5IDkgMCAxIDAgOS05IDkuNzUgOS43NSAwIDAgMC02Ljc0IDIuNzRMMyA4Ii8+PHBhdGggZD0iTTMgM3Y1aDUiLz48L3N2Zz4=");
+.soi-new-session {
+	--soi-icon: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGNsYXNzPSJsdWNpZGUgbHVjaWRlLXJvdGF0ZS1jY3cgcHJldmlldy1pY29uIj48cGF0aCBkPSJNMyAxMmE5IDkgMCAxIDAgOS05IDkuNzUgOS43NSAwIDAgMC02Ljc0IDIuNzRMMyA4Ii8+PHBhdGggZD0iTTMgM3Y1aDUiLz48L3N2Zz4=");
 }
 
-.ki-send {
-	--ki-icon: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGNsYXNzPSJsdWNpZGUgbHVjaWRlLXNlbmQgcHJldmlldy1pY29uIj48cGF0aCBkPSJNMTAuMDMgMTUuNzZhMyAzIDAgMCAwLTEuOC0xLjhsLTUuNzEtMi4wOGExIDEgMCAwIDEgLjEtMS44bDE3LTdhMSAxIDAgMCAxIDEuMyAxLjNsLTcgMTdhMSAxIDAgMCAxLTEuODYtLjA0eiIvPjxwYXRoIGQ9Ik0yMC43IDMuMyA5LjM0IDE0LjY2Ii8+PC9zdmc+");
+.soi-send {
+	--soi-icon: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGNsYXNzPSJsdWNpZGUgbHVjaWRlLXNlbmQgcHJldmlldy1pY29uIj48cGF0aCBkPSJNMTAuMDMgMTUuNzZhMyAzIDAgMCAwLTEuOC0xLjhsLTUuNzEtMi4wOGExIDEgMCAwIDEgLjEtMS44bDE3LTdhMSAxIDAgMCAxIDEuMyAxLjNsLTcgMTdhMSAxIDAgMCAxLTEuODYtLjA0eiIvPjxwYXRoIGQ9Ik0yMC43IDMuMyA5LjM0IDE0LjY2Ii8+PC9zdmc+");
 }
 
-.ki-select-wrap {
+.soi-select-wrap {
 	position: relative;
 	flex: 1 1 120px;
 	min-width: 0;
 	display: flex;
 }
 
-.ki-select {
+.soi-select {
 	width: 100%;
 	min-width: 0;
 	appearance: none;
@@ -76,7 +76,7 @@
 	padding-right: 28px;
 }
 
-.ki-select-icon {
+.soi-select-icon {
 	position: absolute;
 	top: 50%;
 	right: 8px;
@@ -86,7 +86,7 @@
 	color: var(--text-muted);
 }
 
-.ki-messages {
+.soi-messages {
 	flex: 1 1 auto;
 	overflow-y: auto;
 	display: flex;
@@ -94,14 +94,14 @@
 	gap: var(--size-4-2);
 }
 
-.ki-message {
+.soi-message {
 	padding: var(--size-4-2) var(--size-4-3);
 	border-radius: var(--radius-m);
 	line-height: 1.5;
 	word-break: break-word;
 }
 
-.ki-message-user {
+.soi-message-user {
 	align-self: flex-end;
 	max-width: 90%;
 	white-space: pre-wrap;
@@ -109,21 +109,21 @@
 	color: var(--text-on-accent);
 }
 
-.ki-message-assistant {
+.soi-message-assistant {
 	align-self: stretch;
 	background: var(--background-secondary);
 	color: var(--text-normal);
 }
 
-.ki-message-assistant > :first-child {
+.soi-message-assistant > :first-child {
 	margin-top: 0;
 }
 
-.ki-message-assistant > :last-child {
+.soi-message-assistant > :last-child {
 	margin-bottom: 0;
 }
 
-.ki-input-wrap {
+.soi-input-wrap {
 	display: flex;
 	gap: var(--size-4-2);
 	align-items: flex-end;
@@ -131,7 +131,7 @@
 	padding-top: var(--size-4-2);
 }
 
-.ki-input {
+.soi-input {
 	flex: 1 1 auto;
 	resize: vertical;
 	min-height: 60px;
@@ -143,7 +143,7 @@
 	font-family: inherit;
 }
 
-.ki-input:focus {
+.soi-input:focus {
 	border-color: var(--interactive-accent);
 	outline: none;
 }

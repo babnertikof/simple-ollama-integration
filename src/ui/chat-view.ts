@@ -3,20 +3,20 @@ import type { Plugin, TFile, WorkspaceLeaf } from 'obsidian';
 import { runChatRequest } from '../services/chat-request';
 import type { PromptMappingStore } from '../services/prompt-mappings';
 import { listPromptFiles } from '../services/prompts';
-import type { ChatMessage, KISettings } from '../types';
+import type { ChatMessage, SOISettings } from '../types';
 import { CHAT_ICON, VIEW_TYPE_CHAT } from '../utils/constants';
 import { buildChatHeader } from './chat-header';
 import { fillModelSelect } from './model-select';
 import { fillPromptSelect, pickPrompt } from './prompt-select';
 
 /** The parts of the plugin that the chat view needs. */
-interface KIChatPlugin extends Plugin {
-	settings: KISettings;
+interface SOIChatPlugin extends Plugin {
+	settings: SOISettings;
 	promptMappings: PromptMappingStore;
 }
 
 export class ChatView extends ItemView {
-	private readonly plugin: KIChatPlugin;
+	private readonly plugin: SOIChatPlugin;
 	private promptSelectEl!: HTMLSelectElement;
 	private modelSelectEl!: HTMLSelectElement;
 	private contextEl!: HTMLElement;
@@ -32,7 +32,7 @@ export class ChatView extends ItemView {
 	private pendingQuote: string | null = null;
 	private usedTokens = 0;
 
-	constructor(leaf: WorkspaceLeaf, plugin: KIChatPlugin) {
+	constructor(leaf: WorkspaceLeaf, plugin: SOIChatPlugin) {
 		super(leaf);
 		this.plugin = plugin;
 	}
@@ -51,10 +51,10 @@ export class ChatView extends ItemView {
 
 	async onOpen(): Promise<void> {
 		this.contentEl.empty();
-		this.contentEl.addClass('ki-chat-view');
+		this.contentEl.addClass('soi-chat-view');
 		this.usedTokens = 0;
 		this.buildHeader();
-		this.messagesEl = this.contentEl.createDiv({ cls: 'ki-messages' });
+		this.messagesEl = this.contentEl.createDiv({ cls: 'soi-messages' });
 		this.buildInput();
 		this.selectedModel = this.plugin.settings.defaultModel;
 		this.refreshPrompts();
@@ -74,6 +74,14 @@ export class ChatView extends ItemView {
 		this.abortController?.abort();
 		this.abortController = null;
 		return Promise.resolve();
+	}
+
+	/** Applies changed plugin settings to the open panel. */
+	onSettingsChanged(): void {
+		this.refreshPrompts();
+		this.applyActiveNotePrompt();
+		this.updateContextLabel();
+		void this.refreshModels(this.plugin.settings.defaultModel);
 	}
 
 	/** Adds selected editor text to the input as a Markdown blockquote. */
@@ -149,22 +157,22 @@ export class ChatView extends ItemView {
 	}
 
 	private buildInput(): void {
-		const wrapEl = this.contentEl.createDiv({ cls: 'ki-input-wrap' });
+		const wrapEl = this.contentEl.createDiv({ cls: 'soi-input-wrap' });
 		this.inputEl = wrapEl.createEl('textarea', {
-			cls: 'ki-input',
+			cls: 'soi-input',
 			attr: { placeholder: 'Write a message...', rows: '3', spellcheck: 'false' },
 		});
-		const actionsEl = wrapEl.createDiv({ cls: 'ki-actions' });
+		const actionsEl = wrapEl.createDiv({ cls: 'soi-actions' });
 		this.contextEl = actionsEl.createDiv({
-			cls: 'ki-context-card',
+			cls: 'soi-context-card',
 			attr: { 'aria-label': 'Context window' },
 		});
 		this.updateContextLabel();
 		this.sendBtnEl = actionsEl.createEl('button', {
-			cls: 'mod-cta ki-send ki-icon-btn',
+			cls: 'mod-cta soi-send soi-icon-btn',
 			attr: { 'aria-label': 'Send', title: 'Send' },
 		});
-		this.sendBtnEl.createSpan({ cls: 'ki-btn-icon' });
+		this.sendBtnEl.createSpan({ cls: 'soi-btn-icon' });
 		this.registerDomEvent(this.inputEl, 'keydown', (event: KeyboardEvent) => {
 			if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
 				event.preventDefault();
@@ -196,11 +204,11 @@ export class ChatView extends ItemView {
 		this.promptSelectEl.value = prompt ?? '';
 	}
 
-	private async refreshModels(): Promise<void> {
+	private async refreshModels(current = this.selectedModel): Promise<void> {
 		this.selectedModel = await fillModelSelect(
 			this.modelSelectEl,
 			this.plugin.settings.ollamaUrl,
-			this.selectedModel,
+			current,
 			this.plugin.settings.defaultModel,
 		);
 	}
@@ -284,7 +292,7 @@ export class ChatView extends ItemView {
 		text: string,
 	): HTMLElement {
 		const el = this.messagesEl.createDiv({
-			cls: `ki-message ki-message-${role}`,
+			cls: `soi-message soi-message-${role}`,
 		});
 		if (role === 'user') el.setText(text);
 		this.scrollToBottom();

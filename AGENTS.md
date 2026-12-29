@@ -3,7 +3,7 @@
 ## 1. Project Overview & Scope
 Obsidian desktop plugin that adds a chat side panel backed by a local **Ollama** server.
 
-- **Plugin id:** `obsidian-ki` (do not change after release).
+- **Plugin id:** `simple-ollama-integration` (do not change after release).
 - **Target:** Obsidian Community Plugin (TypeScript → bundled JavaScript).
 - **Entry point:** `src/main.ts` compiled to `main.js` and loaded by Obsidian.
 - **Required release artifacts:** `main.js`, `manifest.json`, and `styles.css`.

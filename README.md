@@ -44,12 +44,12 @@ npm run build
 Copy `main.js`, `manifest.json`, and `styles.css` into:
 
 ```text
-<Vault>/.obsidian/plugins/obsidian-ki/
+<Vault>/.obsidian/plugins/simple-ollama-integration/
 ```
 
 Then enable **Simple Ollama Integration** in Obsidian settings → Community plugins. The chat panel opens in the right sidebar when you enable the plugin.
 
-For development, place this repository in `<Vault>/.obsidian/plugins/obsidian-ki/` (the folder name should match the plugin id) and run `npm run dev` to rebuild on change. Reload Obsidian after each build.
+For development, place this repository in `<Vault>/.obsidian/plugins/simple-ollama-integration/` (the folder name should match the plugin id) and run `npm run dev` to rebuild on change. Reload Obsidian after each build.
 
 ## Usage
 

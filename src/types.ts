@@ -5,7 +5,7 @@ export interface ChatMessage {
 	content: string;
 }
 
-export interface KISettings {
+export interface SOISettings {
 	ollamaUrl: string;
 	defaultModel: string;
 	promptFolder: string;
