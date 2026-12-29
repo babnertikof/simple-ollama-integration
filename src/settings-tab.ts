@@ -42,7 +42,7 @@ export class KISettingTab extends PluginSettingTab {
 		return [
 			{
 				name: 'Ollama endpoint URL',
-				desc: 'Address of your local model server.',
+				desc: 'Address of your local model server. The plugin contacts only this address.',
 				control: {
 					type: 'text',
 					key: 'ollamaUrl',
@@ -108,7 +108,7 @@ export class KISettingTab extends PluginSettingTab {
 
 		new Setting(containerEl)
 			.setName('Ollama endpoint URL')
-			.setDesc('Address of your local model server.')
+			.setDesc('Address of your local model server. The plugin contacts only this address.')
 			.addText((text) =>
 				text
 					.setPlaceholder(DEFAULT_OLLAMA_URL)

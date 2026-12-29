@@ -1,6 +1,6 @@
 {
 	"name": "obsidian-ki",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"description": "Chat with a local Ollama model in an Obsidian side panel.",
 	"main": "main.js",
 	"type": "module",

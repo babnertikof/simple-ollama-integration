@@ -17,6 +17,15 @@ An Obsidian desktop plugin that adds a chat side panel backed by a local [Ollama
 
 Not included yet: interactive mode, mode slider, saved chat history.
 
+## Network requests
+
+The plugin makes two network requests. Both go only to the Ollama endpoint URL in the plugin settings (default `http://localhost:11434`):
+
+- `GET /api/tags` loads the list of models. It runs when the settings tab opens and when the chat panel opens.
+- `POST /api/chat` sends your prompt and chat messages and streams the answer. It runs when you send a message.
+
+The plugin sends no other requests and does not contact any other server.
+
 ## Requirements
 
 - Obsidian desktop version 1.7.2 or newer.
