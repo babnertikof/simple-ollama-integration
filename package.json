@@ -1,6 +1,6 @@
 {
 	"name": "simple-ollama-integration",
-	"version": "1.0.1",
+	"version": "1.0.2",
 	"description": "Chat with a local Ollama model in an Obsidian side panel.",
 	"main": "main.js",
 	"type": "module",
