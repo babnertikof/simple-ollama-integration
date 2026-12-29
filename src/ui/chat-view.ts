@@ -2,7 +2,7 @@ import { ItemView, MarkdownRenderer, Notice } from 'obsidian';
 import type { Plugin, TFile, WorkspaceLeaf } from 'obsidian';
 import { runChatRequest } from '../services/chat-request';
 import type { PromptMappingStore } from '../services/prompt-mappings';
-import { listPromptFiles } from '../services/prompts';
+import { isInPromptFolder, listPromptFiles } from '../services/prompts';
 import type { ChatMessage, SOISettings } from '../types';
 import { CHAT_ICON, VIEW_TYPE_CHAT } from '../utils/constants';
 import { buildChatHeader } from './chat-header';
@@ -57,10 +57,21 @@ export class ChatView extends ItemView {
 		this.messagesEl = this.contentEl.createDiv({ cls: 'soi-messages' });
 		this.buildInput();
 		this.selectedModel = this.plugin.settings.defaultModel;
-		this.refreshPrompts();
+		this.refreshPrompts(true);
 		this.applyActiveNotePrompt();
 		this.registerEvent(
 			this.app.workspace.on('file-open', () => this.applyActiveNotePrompt()),
+		);
+		this.registerEvent(
+			this.app.vault.on('create', (file) => this.onPromptFolderChange(file.path)),
+		);
+		this.registerEvent(
+			this.app.vault.on('delete', (file) => this.onPromptFolderChange(file.path)),
+		);
+		this.registerEvent(
+			this.app.vault.on('rename', (file, oldPath) =>
+				this.onPromptFolderChange(file.path, oldPath),
+			),
 		);
 		if (this.pendingQuote) {
 			const quote = this.pendingQuote;
@@ -184,12 +195,27 @@ export class ChatView extends ItemView {
 		});
 	}
 
-	private refreshPrompts(): void {
-		this.promptFiles = listPromptFiles(
+	/** Refills the prompt select. Returns false when the list did not change. */
+	private refreshPrompts(force = false): boolean {
+		const next = listPromptFiles(
 			this.app.vault,
 			this.plugin.settings.promptFolder,
 		);
-		fillPromptSelect(this.promptSelectEl, this.promptFiles);
+		const same =
+			next.length === this.promptFiles.length &&
+			next.every((file, index) => file.path === this.promptFiles[index]?.path);
+		if (!force && same) return false;
+		this.promptFiles = next;
+		fillPromptSelect(this.promptSelectEl, next);
+		return true;
+	}
+
+	/** Reloads the prompt list when a file in the prompt folder changes. */
+	private onPromptFolderChange(...paths: string[]): void {
+		const folder = this.plugin.settings.promptFolder;
+		if (!paths.some((path) => isInPromptFolder(path, folder))) return;
+		if (!this.refreshPrompts()) return;
+		this.applyActiveNotePrompt();
 	}
 
 	private applyActiveNotePrompt(): void {

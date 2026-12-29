@@ -7,7 +7,7 @@ An Obsidian desktop plugin that adds a chat side panel backed by a local [Ollama
 - Chat side panel in the right sidebar. Open it from the left ribbon chat icon, the **Simple Ollama Integration: Open chat** command, or by enabling the plugin.
 - Streaming answers from Ollama via `/api/chat`.
 - Model dropdown loaded from Ollama via `/api/tags`.
-- System prompt dropdown loaded from a vault folder of `.md` files. Prompt file edits take effect on the next message.
+- System prompt dropdown loaded from a vault folder of `.md` files. The dropdown updates at once when you add, delete, or rename a prompt file. Prompt file edits take effect on the next message.
 - Per-note prompt memory in `prompt-mappings.json` inside the plugin folder.
 - New session button in the top left of the panel, plus the **Simple Ollama Integration: New session** command and `Ctrl/Cmd+Shift+N`. It clears the conversation and stops a running reply.
 - Context window setting sent to Ollama as `num_ctx`. A small card above the Send button shows the percent of the context window that is left. The percent updates while a reply streams and settles on the exact token count when the reply ends. Hover the card to see used and total tokens.

@@ -6,6 +6,13 @@ export function normalizeFolderPath(folder: string): string {
 	return folder.trim().replace(/^\/+|\/+$/g, '');
 }
 
+/** True when a vault path is the prompt folder itself or lies inside it. */
+export function isInPromptFolder(path: string, folder: string): boolean {
+	const normalized = normalizeFolderPath(folder);
+	if (!normalized) return false;
+	return path === normalized || path.startsWith(`${normalized}/`);
+}
+
 /** Lists the Markdown prompt files directly inside the configured folder. */
 export function listPromptFiles(vault: Vault, folder: string): TFile[] {
 	const normalized = normalizeFolderPath(folder);

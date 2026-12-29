@@ -6,7 +6,11 @@ import type {
 	SettingDefinitionItem,
 } from 'obsidian';
 import { listModels } from './services/ollama';
-import { listPromptFiles, normalizeFolderPath } from './services/prompts';
+import {
+	isInPromptFolder,
+	listPromptFiles,
+	normalizeFolderPath,
+} from './services/prompts';
 import { DEFAULT_OLLAMA_URL } from './utils/constants';
 import {
 	DEFAULT_SETTINGS,
@@ -32,6 +36,26 @@ export class SOISettingTab extends PluginSettingTab {
 	constructor(app: App, plugin: SOISettingsPlugin) {
 		super(app, plugin);
 		this.plugin = plugin;
+		this.plugin.registerEvent(
+			this.app.vault.on('create', (file) => this.onPromptFolderChange(file.path)),
+		);
+		this.plugin.registerEvent(
+			this.app.vault.on('delete', (file) => this.onPromptFolderChange(file.path)),
+		);
+		this.plugin.registerEvent(
+			this.app.vault.on('rename', (file, oldPath) =>
+				this.onPromptFolderChange(file.path, oldPath),
+			),
+		);
+	}
+
+	/** Refreshes prompt options when a file in the prompt folder changes. */
+	private onPromptFolderChange(...paths: string[]): void {
+		if (!this.containerEl.isConnected) return;
+		const folder = this.plugin.settings.promptFolder;
+		if (!paths.some((path) => isInPromptFolder(path, folder))) return;
+		this.populatePromptDropdown();
+		this.refreshSettings();
 	}
 
 	/** Declarative settings for Obsidian 1.13 and newer. */
