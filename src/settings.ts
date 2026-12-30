@@ -8,6 +8,7 @@ export const DEFAULT_SETTINGS: SOISettings = {
 	promptFolder: '',
 	defaultPrompt: '',
 	contextWindow: 4096,
+	closeChatOnReopen: false,
 };
 
 /** Keeps the context window a whole number between 256 and 1,048,576. */
@@ -48,5 +49,9 @@ export function normalizeSettings(raw: unknown): SOISettings {
 		defaultPrompt:
 			typeof data.defaultPrompt === 'string' ? data.defaultPrompt.trim() : '',
 		contextWindow: normalizeContextWindow(data.contextWindow),
+		closeChatOnReopen:
+			typeof data.closeChatOnReopen === 'boolean'
+				? data.closeChatOnReopen
+				: DEFAULT_SETTINGS.closeChatOnReopen,
 	};
 }

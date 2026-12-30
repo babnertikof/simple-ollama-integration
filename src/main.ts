@@ -23,7 +23,9 @@ export default class SimpleOllamaIntegrationPlugin extends Plugin {
 		await this.promptMappings.load();
 
 		this.registerView(VIEW_TYPE_CHAT, (leaf) => new ChatView(leaf, this));
-		this.addRibbonIcon(CHAT_ICON, 'Open chat', () => openChat(this));
+		this.addRibbonIcon(CHAT_ICON, 'Open chat', () =>
+			openChat(this, this.settings.closeChatOnReopen),
+		);
 		registerCommands(this);
 		this.addSettingTab(new SOISettingTab(this.app, this));
 	}

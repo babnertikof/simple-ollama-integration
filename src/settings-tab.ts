@@ -120,6 +120,14 @@ export class SOISettingTab extends PluginSettingTab {
 					placeholder: String(DEFAULT_SETTINGS.contextWindow),
 				},
 			},
+			{
+				name: 'Close chat when opened again',
+				desc: 'Close the chat panel when open chat runs while the chat has focus.',
+				control: {
+					type: 'toggle',
+					key: 'closeChatOnReopen',
+				},
+			},
 		];
 	}
 
@@ -193,6 +201,17 @@ export class SOISettingTab extends PluginSettingTab {
 						await this.setControlValue('contextWindow', value);
 					});
 			});
+
+		new Setting(containerEl)
+			.setName('Close chat when opened again')
+			.setDesc('Close the chat panel when open chat runs while the chat has focus.')
+			.addToggle((toggle) =>
+				toggle
+					.setValue(this.plugin.settings.closeChatOnReopen)
+					.onChange(async (value) => {
+						await this.setControlValue('closeChatOnReopen', value);
+					}),
+			);
 	}
 
 	getControlValue(key: string): unknown {
@@ -207,6 +226,8 @@ export class SOISettingTab extends PluginSettingTab {
 				return this.plugin.settings.defaultPrompt;
 			case 'contextWindow':
 				return this.plugin.settings.contextWindow;
+			case 'closeChatOnReopen':
+				return this.plugin.settings.closeChatOnReopen;
 			default:
 				return '';
 		}
@@ -240,6 +261,10 @@ export class SOISettingTab extends PluginSettingTab {
 				break;
 			case 'contextWindow':
 				this.plugin.settings.contextWindow = normalizeContextWindow(value);
+				await this.plugin.saveSettings();
+				break;
+			case 'closeChatOnReopen':
+				this.plugin.settings.closeChatOnReopen = value === true;
 				await this.plugin.saveSettings();
 				break;
 		}

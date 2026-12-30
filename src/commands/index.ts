@@ -1,20 +1,33 @@
 import { MarkdownView, Notice } from 'obsidian';
 import type { Plugin } from 'obsidian';
+import type { SOISettings } from '../types';
 import { ChatView } from '../ui/chat-view';
 import { VIEW_TYPE_CHAT } from '../utils/constants';
 
-/** Opens the chat panel and inserts any selected editor text. */
-export function openChat(plugin: Plugin): void {
-	const markdownView = plugin.app.workspace.getActiveViewOfType(MarkdownView);
-	const selection = markdownView?.editor.getSelection() ?? '';
-	void openChatView(plugin, selection);
+interface SOICommandPlugin extends Plugin {
+	settings: SOISettings;
 }
 
-export function registerCommands(plugin: Plugin): void {
+function readSelection(plugin: Plugin): string {
+	const markdownView = plugin.app.workspace.getActiveViewOfType(MarkdownView);
+	return markdownView?.editor.getSelection() ?? '';
+}
+
+/** Opens the chat panel and inserts any selected editor text. */
+export function openChat(plugin: SOICommandPlugin, toggle = false): void {
+	const activeChat = plugin.app.workspace.getActiveViewOfType(ChatView);
+	if (toggle && activeChat) {
+		activeChat.leaf.detach();
+		return;
+	}
+	void openChatView(plugin, readSelection(plugin));
+}
+
+export function registerCommands(plugin: SOICommandPlugin): void {
 	plugin.addCommand({
 		id: 'open-chat',
 		name: 'Open chat',
-		callback: () => openChat(plugin),
+		callback: () => openChat(plugin, plugin.settings.closeChatOnReopen),
 	});
 	plugin.addCommand({
 		id: 'new-session',
@@ -23,14 +36,16 @@ export function registerCommands(plugin: Plugin): void {
 	});
 }
 
-function startNewSession(plugin: Plugin): void {
+function startNewSession(plugin: SOICommandPlugin): void {
+	const selection = readSelection(plugin);
 	const leaf = plugin.app.workspace.getLeavesOfType(VIEW_TYPE_CHAT)[0];
 	if (leaf && leaf.view instanceof ChatView) {
 		void plugin.app.workspace.revealLeaf(leaf);
 		leaf.view.newSession();
+		if (selection.trim()) leaf.view.insertQuote(selection);
 		return;
 	}
-	openChat(plugin);
+	void openChatView(plugin, selection);
 }
 
 async function openChatView(

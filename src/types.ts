@@ -11,6 +11,7 @@ export interface SOISettings {
 	promptFolder: string;
 	defaultPrompt: string;
 	contextWindow: number;
+	closeChatOnReopen: boolean;
 }
 
 /** Maps a note path to the system prompt file last selected for it. */
