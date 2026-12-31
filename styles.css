@@ -1,3 +1,12 @@
+/* Turns off Obsidian's yellow flash on the chat tab header. */
+.workspace-tab-header[data-type="simple-ollama-integration-chat"].is-flashing,
+.workspace-tab-header[data-type="simple-ollama-integration-chat"].is-flashing .workspace-tab-header-inner-icon {
+	background-color: transparent !important;
+	color: var(--text-muted) !important;
+	box-shadow: none !important;
+	animation: none !important;
+}
+
 .soi-chat-view {
 	display: flex;
 	flex-direction: column;

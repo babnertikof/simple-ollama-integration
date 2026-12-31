@@ -9,11 +9,12 @@ An Obsidian desktop plugin that adds a chat side panel backed by a local [Ollama
 - Model dropdown loaded from Ollama via `/api/tags`.
 - System prompt dropdown loaded from a vault folder of `.md` files. The dropdown updates at once when you add, delete, or rename a prompt file. Prompt file edits take effect on the next message.
 - Per-note prompt memory in `prompt-mappings.json` inside the plugin folder.
-- New session button in the top left of the panel, plus the **Simple Ollama Integration: New session** command and `Ctrl/Cmd+Shift+N`. It clears the conversation and stops a running reply. Selected editor text is added to the input as a Markdown blockquote.
+- New session button in the top left of the panel, plus the **Simple Ollama Integration: New session** command and `Ctrl/Cmd+Shift+N`. It clears the conversation and stops a running reply. Selected editor text is added to the input as a Markdown blockquote. If no text is selected, the cursor moves to the input.
 - Context window setting sent to Ollama as `num_ctx`. A small card above the Send button shows the percent of the context window that is left. The percent updates while a reply streams and settles on the exact token count when the reply ends. Hover the card to see used and total tokens.
 - Icon buttons for New session and Send.
 - Selected editor text is inserted into the input as a Markdown blockquote when you run **Open chat** or **New session**.
-- Optional **Close chat when opened again** setting. When it is on, **Open chat** (or the ribbon icon) closes the chat panel if the chat panel already has focus.
+- Optional **Close chat when opened again** setting. When it is on, **Open chat** (or the ribbon icon) closes the chat panel if the chat panel already has focus. This collapses the right sidebar and returns focus to the note editor.
+- The chat tab header does not flash yellow when the panel opens.
 - Light and dark themes via Obsidian CSS variables.
 
 Not included yet: interactive mode, mode slider, saved chat history.
@@ -66,10 +67,10 @@ For development, place this repository in `<Vault>/.obsidian/plugins/simple-olla
    - Run **Simple Ollama Integration: Open chat** from the command palette (`Ctrl/Cmd+P`). You can assign a shortcut to it.
    - Turn the plugin off and back on in **Settings → Community plugins**.
 3. Pick a prompt and a model in the panel header, write a message, and press Enter or click the Send icon. Shift+Enter adds a new line.
-4. Click the circular-arrow icon in the top left of the panel, run **Simple Ollama Integration: New session** from the command palette, or press `Ctrl/Cmd+Shift+N` to start a new session. This clears the messages and input and resets the context card to 100%. If you have text selected in a note, the new session adds that selection to the input as a Markdown blockquote.
+4. Click the circular-arrow icon in the top left of the panel, run **Simple Ollama Integration: New session** from the command palette, or press `Ctrl/Cmd+Shift+N` to start a new session. This clears the messages and input and resets the context card to 100%. If you have text selected in a note, the new session adds that selection to the input as a Markdown blockquote. If no text is selected, the cursor moves to the input.
 5. Watch the card above the Send button. It shows the percent of the context window that is left, for example `100%` when the session starts and `12%` when the window is almost full. Hover the card to see how many tokens are used and how many exist in total.
 6. Select text in a note, then run **Simple Ollama Integration: Open chat**, **Simple Ollama Integration: New session**, or click the ribbon icon. The selection is added to the input as a Markdown blockquote.
-7. To close the chat panel, focus the chat and run **Open chat** again or click the ribbon icon. Do this only if **Close chat when opened again** is on.
+7. To close the chat panel, focus the chat and run **Open chat** again or click the ribbon icon. Do this only if **Close chat when opened again** is on. The right sidebar collapses and focus returns to the note editor.
 
 If neither the icon nor the command appears, reload Obsidian and check that **Simple Ollama Integration** is enabled.
 

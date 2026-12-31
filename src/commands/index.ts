@@ -17,7 +17,11 @@ function readSelection(plugin: Plugin): string {
 export function openChat(plugin: SOICommandPlugin, toggle = false): void {
 	const activeChat = plugin.app.workspace.getActiveViewOfType(ChatView);
 	if (toggle && activeChat) {
-		activeChat.leaf.detach();
+		plugin.app.workspace.rightSplit.collapse();
+		const markdownView =
+			plugin.app.workspace.getActiveViewOfType(MarkdownView) ??
+			plugin.app.workspace.getLeavesOfType('markdown')[0]?.view;
+		if (markdownView instanceof MarkdownView) markdownView.editor.focus();
 		return;
 	}
 	void openChatView(plugin, readSelection(plugin));
@@ -32,20 +36,22 @@ export function registerCommands(plugin: SOICommandPlugin): void {
 	plugin.addCommand({
 		id: 'new-session',
 		name: 'New session',
-		callback: () => startNewSession(plugin),
+		callback: () => void startNewSession(plugin),
 	});
 }
 
-function startNewSession(plugin: SOICommandPlugin): void {
+async function startNewSession(plugin: SOICommandPlugin): Promise<void> {
 	const selection = readSelection(plugin);
 	const leaf = plugin.app.workspace.getLeavesOfType(VIEW_TYPE_CHAT)[0];
 	if (leaf && leaf.view instanceof ChatView) {
-		void plugin.app.workspace.revealLeaf(leaf);
+		await plugin.app.workspace.revealLeaf(leaf);
+		if (!(leaf.view instanceof ChatView)) return;
 		leaf.view.newSession();
 		if (selection.trim()) leaf.view.insertQuote(selection);
+		else leaf.view.focusInput();
 		return;
 	}
-	void openChatView(plugin, selection);
+	await openChatView(plugin, selection);
 }
 
 async function openChatView(
@@ -64,8 +70,9 @@ async function openChatView(
 		}
 		await plugin.app.workspace.revealLeaf(targetLeaf);
 		const view = targetLeaf.view;
-		if (view instanceof ChatView && selection.trim()) {
-			view.insertQuote(selection);
+		if (view instanceof ChatView) {
+			if (selection.trim()) view.insertQuote(selection);
+			else view.focusInput();
 		}
 	} catch (error) {
 		console.error('Could not open chat view:', error);

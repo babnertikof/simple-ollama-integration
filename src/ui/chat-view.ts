@@ -95,6 +95,11 @@ export class ChatView extends ItemView {
 		void this.refreshModels(this.plugin.settings.defaultModel);
 	}
 
+	/** Focuses the chat input field. */
+	focusInput(): void {
+		this.inputEl?.focus();
+	}
+
 	/** Adds selected editor text to the input as a Markdown blockquote. */
 	insertQuote(text: string): void {
 		const trimmed = text.trim();
